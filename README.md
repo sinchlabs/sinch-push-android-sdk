@@ -54,7 +54,7 @@ The repository is public, so no credentials are needed.
 
 ```groovy
 dependencies {
-    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.0.1'
+    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.1.0'
 }
 ```
 
@@ -253,6 +253,43 @@ SinchPushSDK.push.register(OrderUpdatesAddressee())
 
 `unregister(addressee)` removes it again.
 
+## Customize the OTP screen
+
+Sinch Push delivers code and approval requests. A push carries a request ID. The SDK retrieves the pending request from
+Sinch Push, presents the oldest request and submits the answer. Your Sinch Push project needs OTP enabled.
+
+Set the appearance on the main thread in `Application.onCreate` before SDK initialization. This also applies when a
+notification launches the process. Import `OtpAppearance` and `OtpButtonStyle` from `com.sinch.push.sdk.otp`.
+
+```kotlin
+SinchPushSDK.push.otp.setOtpAppearance(
+    OtpAppearance(
+        title = "Verify your sign-in",
+        description = "Confirm that you started this sign-in.",
+        logoUrl = "https://assets.example.com/logo.png",
+        imageUrl = "https://assets.example.com/sign-in.png",
+        backgroundColor = "#FFFFFF",
+        primaryButton = OtpAppearance.Button(color = "#0B5FFF", style = OtpButtonStyle.FILLED),
+    ),
+)
+SinchPushSDK.initialize(this)
+```
+
+Every field is optional. The SDK uses defaults for missing or invalid values. The default title is **Verification**
+and the default description is **Confirm it is you**. An empty description hides it. Titles, descriptions and button
+labels have maximum lengths of 120, 300 and 40 UTF-16 units respectively. Blank titles and labels use the defaults.
+The background is white by default, with a filled blue primary button and an outlined gray cancel button. Button
+styles are `FILLED`, `OUTLINED` and `TEXT`. Colors accept `#RRGGBB` or `#RRGGBBAA`. The background is opaque.
+The default labels are localized **Approve**, **Done** and **Cancel**. Custom labels leave answer values unchanged.
+
+Provide absolute HTTPS media URLs with a host, up to 2,048 UTF-16 units. The logo and illustration load independently
+without SDK authentication. Each slot appears once its image loads. The loader skips redirects, and the buttons are
+available while media loads.
+
+The SDK keeps the appearance in memory and captures it when a screen opens. Reapply it at process launch.
+Call `setOtpAppearance(null)` to restore defaults for future screens. A custom OTP handler owns its own UI.
+The built-in screen takes its appearance from app configuration and renders with the SDK defaults when omitted.
+
 ## Regions
 
 | Region | `SinchRegion` |
@@ -318,6 +355,12 @@ Largest contributors to the added code (uncompressed dex size): gRPC (~250 KiB),
 - Align versions of shared libraries (`firebase-bom`, OkHttp, kotlinx.coroutines) so only one copy ends up in your app.
 
 ## Changelog
+
+### 2.1.0
+
+- Support Sinch Push OTP code and approval requests.
+- Configure the built-in OTP screen with `SinchPushSDK.push.otp.setOtpAppearance`.
+- Live OTP requires the server rollout for your Sinch Push project.
 
 ### 2.0.1
 
