@@ -54,7 +54,7 @@ The repository is public, so no credentials are needed.
 
 ```groovy
 dependencies {
-    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.1.0'
+    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.2.0'
 }
 ```
 
@@ -315,6 +315,24 @@ The AAR's manifest declares the relay's foreground service (`dataSync`) and the 
 permission, also while the relay is off. If you publish on Google Play, declare that foreground service type in Play
 Console, or remove both from your merged manifest with `tools:node="remove"` while you don't use the relay.
 
+## End-to-end encrypted push
+
+E2EE is opt-in. First [forward FCM tokens and messages to the SDK](#2-forward-fcm-events). In
+`Application.onCreate`, initialize the SDK with that capability enabled:
+
+```kotlin
+SinchPushSDK.initialize(this, fcmForwardingConfigured = true)
+```
+
+On Android 7.0 (API 24) and later, the SDK registers a device encryption key after sign-in and token
+registration when HPKE is available. The private key is protected by Android Keystore. Sealed pushes
+can be opened over FCM or the optional relay. Large messages fetch their sealed content over TLS
+using the Push API. Encrypted delivery requires server enablement for your Sinch Push configuration.
+
+Initialize with the flag set to `false` to opt out. The SDK withdraws a previously registered key on
+the next successful subscription. For diagnostics, call `SinchPushSDK.e2eeStatus()` off the main thread.
+OTP continues to use the authenticated request list, and a sealed OTP alert keeps its generic text.
+
 ## Debug logging
 
 ```kotlin
@@ -355,6 +373,12 @@ Largest contributors to the added code (uncompressed dex size): gRPC (~250 KiB),
 - Align versions of shared libraries (`firebase-bom`, OkHttp, kotlinx.coroutines) so only one copy ends up in your app.
 
 ## Changelog
+
+### 2.2.0
+
+- Added opt-in E2EE for FCM and the relay, including key registration, rotation and sealed-message fetch.
+- Added `SinchPushSDK.e2eeStatus()` for device key diagnostics.
+- Retained programmatic OTP appearance and the existing OTP list and answer flow.
 
 ### 2.1.0
 
