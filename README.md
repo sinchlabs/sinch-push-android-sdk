@@ -54,7 +54,7 @@ The repository is public, so no credentials are needed.
 
 ```groovy
 dependencies {
-    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.2.0'
+    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.2.1'
 }
 ```
 
@@ -373,6 +373,11 @@ Largest contributors to the added code (uncompressed dex size): gRPC (~250 KiB),
 - Align versions of shared libraries (`firebase-bom`, OkHttp, kotlinx.coroutines) so only one copy ends up in your app.
 
 ## Changelog
+
+### 2.2.1
+
+- Logout waits for an in-flight device subscription before unsubscribing, within the existing 15-second logout deadline.
+- Signed and anonymous token requests return an authentication error if the server does not respond within 5 seconds.
 
 ### 2.2.0
 
