@@ -54,7 +54,7 @@ The repository is public, so no credentials are needed.
 
 ```groovy
 dependencies {
-    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.2.1'
+    implementation 'com.sinch.push.sdk:sinch-push-sdk:2.2.2'
 }
 ```
 
@@ -373,6 +373,11 @@ Largest contributors to the added code (uncompressed dex size): gRPC (~250 KiB),
 - Align versions of shared libraries (`firebase-bom`, OkHttp, kotlinx.coroutines) so only one copy ends up in your app.
 
 ## Changelog
+
+### 2.2.2
+
+- Switching to a different user unsubscribes the previous user's device. Unsubscribes that fail are retried after initialization, another sign-in, or when the app returns to the foreground.
+- `SinchPushSDK.push.setRelayNotificationContentIntentFactory` lets the app supply a `PendingIntent` for the relay message displayed in a notification. Return `null` to use the normal app launch intent. The factory runs on the relay thread, so return promptly. Give each message a distinct intent identity, such as a unique `Intent.data` URI, when putting message details in the intent.
 
 ### 2.2.1
 
